@@ -398,7 +398,7 @@ main.panel-closed #chartwrap{flex:1 1 auto;height:auto;min-height:0}
       <div class="panelhead">
         <span class="paneltitle">財報</span>
         <div class="sp"></div>
-        <span class="ver" id="vermark">Safari版 v29-20261217</span>
+        <span class="ver" id="vermark">Safari版 v30-20261217</span>
         <button id="collapse" type="button">收合 ▾</button>
       </div>
       <div class="panelbody" id="panelbody"><div class="empty">財報載入中…（台積電 2330，12/16 收盤快照）</div></div>
@@ -449,7 +449,7 @@ main.panel-closed #chartwrap{flex:1 1 auto;height:auto;min-height:0}
       </div>
       <div class="bnote"><button type="button" id="colorReset" style="border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:0 14px;font-size:13.5px">回到金色／深藍色</button>
       <button type="button" id="fireworkTest" style="border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:0 14px;font-size:13.5px;margin-left:8px">試放漲停煙火</button></div>
-      <div class="bnote">持股或目前標的接近／達到漲停價時，每次打開頁面與每 15 秒掃描後都會放煙火、飛機飛過慶祝。</div>
+      <div class="bnote">持股或目前標的接近／達到漲停價時，每次打開頁面放一次，之後每掃描一次（每 15 秒）就再放一次煙火、飛機飛過慶祝。</div>
     </section>
   </div>
 </div>
@@ -477,7 +477,7 @@ main.panel-closed #chartwrap{flex:1 1 auto;height:auto;min-height:0}
 <noscript><div style="padding:24px;line-height:1.7">這個看盤頁需要開啟 JavaScript 才能顯示行情，請在 Safari 設定裡開啟後重新整理。</div></noscript>
 <script>
 "use strict";
-var APP_VERSION = "v29-20261217";
+var APP_VERSION = "v30-20261217";
 /* ---------- 全部上市櫃目錄（搜尋與大樓持股共用） ----------
    來源：臺灣證券交易所 ISIN 上市證券一覽表＋櫃買中心上櫃證券一覽表，
    2026-12-17 抓取（與 12-16 版逐檔核對無新增／下市／改名）。上市 1,404 檔＋上櫃 1,027 檔＝2,431 檔，含普通股、
@@ -2298,16 +2298,18 @@ function tvPrice(code){
     };
   }));
 }
-function fetchHoldingsQuotes(){
+function fetchHoldingsQuotes(seq){
   if(holdingsInFlight||!building.holdings.length) return;
   holdingsInFlight=true;
   var codes=building.holdings.map(function(h){ return h.code; });
   function done(){
     holdingsInFlight=false;
+    activeScanSeq=seq||0;
     building.holdings.forEach(function(h){
       var q=priceFor(h.code);
       evaluateLimitUp(h.code,holdingName(h),q?q.price:NaN,q?q.prev:NaN,q?q.pct:NaN);
     });
+    activeScanSeq=0;
     if(buildingOpen) renderBuilding();
   }
   /* 逐檔抓：CNBC 批次 symbols 實測只回第一檔、其餘遺失，故不用批次；
@@ -2339,6 +2341,7 @@ function scanNow(){
   scanTick++;
   /* 前景固定每 15 秒掃描；背景降頻為每 30 秒省電，回前景立刻補掃 */
   if(document.hidden&&scanTick%2===0) return;
+  scanSeq++; var mySeq=scanSeq; activeScanSeq=mySeq;
   window.__kanpanScan.count++;
   window.__kanpanScan.lastScanAt=Date.now();
   updateScanInfo();
@@ -2349,7 +2352,8 @@ function scanNow(){
     var q=priceFor(h.code);
     evaluateLimitUp(h.code,holdingName(h),q?q.price:NaN,q?q.prev:NaN,q?q.pct:NaN);
   });
-  fetchHoldingsQuotes();
+  activeScanSeq=0;
+  fetchHoldingsQuotes(mySeq);
   if(scanQuoteInFlight) return;
   scanQuoteInFlight=true;
   var sym=state.cnbc, seq=state.loadSeq, hadQuote=!!state.quote;
@@ -2357,7 +2361,8 @@ function scanNow(){
     scanQuoteInFlight=false;
     if(seq!==state.loadSeq||sym!==state.cnbc) return;
     var changed=!state.quote||q.last!==state.quote.last||q.last_time!==state.quote.last_time;
-    state.quote=q; state.snapQuote=false; mergeToday(); renderQuote();
+    state.quote=q; state.snapQuote=false; mergeToday();
+    activeScanSeq=mySeq; renderQuote(); activeScanSeq=0;
     if(changed) draw();
     if(hadQuote) renderEarnings(); else { renderPanel(); if(state.daily.length) chartMsg(null); }
     if(buildingOpen) renderBuilding();
@@ -2368,9 +2373,11 @@ function scanNow(){
 }
 /* ---------- 漲停慶祝：煙火＋飛機飛過 ----------
    接近／達到漲停價（漲幅約 9.5% 以上，或距漲停價一個跳動單位內）即算漲停；
-   每次打開頁面／大樓、以及每 15 秒掃描後，只要有任一持股或目前標的漲停就放。
-   同一輪掃描多檔漲停合併放一次（4.5 秒內不重複，避免同一輪連放）。 */
+   每次打開頁面／大樓放一次，之後每掃描一次（每 15 秒）只要有任一持股或
+   目前標的漲停就再放一次。用掃描輪次計數：同一輪多檔漲停、或本輪新價
+   才剛漲停，都只放一次；舊輪次晚到的結果不補放。 */
 var limitUpActive={}, lastCelebrateAt=0, celebrateTimer=null;
+var scanSeq=0, activeScanSeq=0, celebratedScanSeq=0;
 function tickSize(p){
   if(p<10) return 0.01; if(p<50) return 0.05; if(p<100) return 0.1;
   if(p<500) return 0.5; if(p<1000) return 1; return 5;
@@ -2397,7 +2404,11 @@ function maybeCelebrate(force){
   var names=Object.keys(limitUpActive).map(function(c){ return limitUpActive[c]; });
   if(!names.length) return;
   var now=Date.now();
-  if(!force&&now-lastCelebrateAt<4500) return;
+  if(activeScanSeq>0){
+    if(celebratedScanSeq>=activeScanSeq) return; /* 本輪已放過／舊輪次晚到 */
+    celebratedScanSeq=activeScanSeq;
+    if(now-lastCelebrateAt<4500) return; /* 剛打開才放過，本輪不連放 */
+  }else if(!force&&now-lastCelebrateAt<4500) return;
   lastCelebrateAt=now;
   celebrate(names[0]+(names.length>1?(" 等 "+names.length+" 檔"):""));
 }
