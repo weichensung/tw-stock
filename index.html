@@ -91,15 +91,16 @@ header{flex:none;padding:8px 12px 4px;padding:calc(8px + env(safe-area-inset-top
 #price{font-size:29px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}
 #chg{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
 .up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--muted)}
-main{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;padding:0 12px}
+main{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;padding:0 12px 10px;
+  padding:0 12px calc(10px + env(safe-area-inset-bottom,0px))}
 .chartbar{flex:none;display:flex;align-items:center;gap:8px;padding:4px 0}
 .seg{display:flex;background:var(--chip);border-radius:10px;padding:3px}
 .seg button{border:0;background:none;padding:0 16px;border-radius:8px;font-size:15px;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:linear-gradient(180deg,var(--accent2),var(--accent));color:var(--accent-ink);font-weight:800;box-shadow:0 1px 6px rgba(212,175,55,.35)}
 .chartbar .sp{flex:1}
 .zoombtn{width:38px;border:1px solid var(--line);background:var(--panel);border-radius:10px;font-size:18px}
-.chartcol{display:flex;flex-direction:column;flex:0 0 auto;min-width:0}
-#chartwrap{position:relative;flex:none;height:240px;height:clamp(185px,29vh,360px);height:clamp(185px,29dvh,360px);
+.chartcol{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;min-width:0}
+#chartwrap{position:relative;flex:1 1 auto;min-height:0;
   background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 #chart{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #crossinfo{position:absolute;top:8px;left:10px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;
@@ -108,26 +109,9 @@ main{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;padding:0 12p
 #chartmsg{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;display:none;align-items:center;justify-content:center;text-align:center;
   padding:24px;color:var(--muted);line-height:1.7;background:var(--panel);z-index:5}
 #chartmsg.show{display:flex}
-#panel{margin-top:8px;background:var(--panel);border:1px solid var(--line);border-bottom:0;
-  border-radius:14px 14px 0 0;display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
-#panel.closed{flex:0 0 auto;border-bottom:1px solid var(--line);border-radius:14px;
-  margin-bottom:8px;margin-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
-main.panel-closed .chartcol{flex:1 1 auto;min-height:0}
-main.panel-closed #chartwrap{flex:1 1 auto;height:auto;min-height:0}
-.panelhead{flex:none;display:flex;align-items:center;gap:6px;padding:4px 8px;border-bottom:1px solid var(--line)}
-.panelhead .tab{border:0;background:none;padding:0 14px;border-radius:8px;font-size:15px;color:var(--muted)}
-.panelhead .tab[aria-selected="true"]{background:linear-gradient(180deg,var(--accent2),var(--accent));color:var(--accent-ink);font-weight:800}
-.panelhead .sp{flex:1}
-#collapse{border:0;background:none;color:var(--muted);padding:0 10px;font-size:14px}
-.panelbody{flex:1 1 auto;min-height:0;overflow-y:auto;
-  padding:10px 14px 16px;padding:10px 14px calc(16px + env(safe-area-inset-bottom,0px));
-  -webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.panelbody h2{font-size:16px;margin:2px 0 10px}
-.panelbody .sec + .sec{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
 .ver{color:#f3d27a;background:rgba(212,175,55,.16);border:1px solid rgba(212,175,55,.65);
   border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700;white-space:nowrap;
   font-variant-numeric:tabular-nums}
-#panel.closed .panelbody{display:none}
 .kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px 18px}
 .kv .k{color:var(--muted);font-size:12.5px;margin-bottom:2px}
 .kv .v{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -139,7 +123,6 @@ main.panel-closed #chartwrap{flex:1 1 auto;height:auto;min-height:0}
 .earnsec{margin-top:20px}
 .earnsec:first-of-type{margin-top:4px}
 .earnsec h3{font-size:14px;margin:0 0 12px;color:var(--accent2);font-weight:700}
-.paneltitle{font-size:16px;font-weight:800;padding:0 8px;color:var(--accent2)}
 #menuBtn{background:linear-gradient(180deg,var(--accent2),var(--accent));border:1px solid var(--accent2);color:var(--accent-ink);font-weight:800}
 .menuwrap{position:relative;flex:none}
 #topMenu{position:absolute;top:46px;right:0;width:min(300px,calc(100vw - 24px));background:var(--panel);
@@ -154,6 +137,7 @@ main.panel-closed #chartwrap{flex:1 1 auto;height:auto;min-height:0}
 #topMenu .mt{flex:1;min-width:0}
 #topMenu .mt b{display:block;font-size:15.5px;line-height:1.3}
 #topMenu .mt small{display:block;color:var(--muted);font-size:12px;line-height:1.4;margin-top:1px}
+.menuver{padding:8px 12px 6px;text-align:center}
 #drawerTabs{flex:none;display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px 2px}
 #drawerTabs button{border:1px solid var(--line);background:var(--panel2);color:var(--ink);
   border-radius:999px;padding:6px 13px;font-size:13.5px;font-weight:600;min-height:36px}
@@ -166,7 +150,6 @@ main.panel-closed #chartwrap{flex:1 1 auto;height:auto;min-height:0}
 .dtable td.pos{color:var(--up);font-weight:700}
 .dtable td.neg{color:var(--down);font-weight:700}
 .dtable tr.tot td{font-weight:800;border-top:2px solid var(--line)}
-#panel.flash{outline:2px solid var(--accent);outline-offset:-2px}
 #drawerWrap{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:60;display:none}
 #drawerWrap.open{display:block}
 #drawerBack{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;background:rgba(2,6,14,.68)}
@@ -397,9 +380,10 @@ main.panel-closed #chartwrap{flex:1 1 auto;height:auto;min-height:0}
         <div id="topMenu" role="menu" aria-label="選單">
           <button type="button" role="menuitem" data-view="inst"><span class="no">1</span><span class="mt"><b>法人動向</b><small>目前標的外資／投信／自營商買賣超</small></span></button>
           <button type="button" role="menuitem" data-view="futures"><span class="no">2</span><span class="mt"><b>台指期未平倉</b><small>外資／投信／自營商多空口數與淨額</small></span></button>
-          <button type="button" role="menuitem" data-view="earnings"><span class="no">3</span><span class="mt"><b>財報</b><small>展開下半部財報</small></span></button>
+          <button type="button" role="menuitem" data-view="earnings"><span class="no">3</span><span class="mt"><b>財報</b><small>目前標的財報與關鍵數字</small></span></button>
           <button type="button" role="menuitem" data-view="news"><span class="no">4</span><span class="mt"><b>個股利多利空</b><small>目前標的即時新聞，分類利多／利空</small></span></button>
           <button type="button" role="menuitem" data-view="analyst"><span class="no">5</span><span class="mt"><b>投行評等</b><small>分析師共識評等與目標價</small></span></button>
+          <div class="menuver"><span class="ver" id="vermark">Safari版 v39-20261219</span></div>
         </div>
       </div>
     </div>
@@ -432,15 +416,6 @@ main.panel-closed #chartwrap{flex:1 1 auto;height:auto;min-height:0}
         <div id="chartmsg" class="show"><div>K 線載入中…</div></div>
       </div>
     </div>
-    <section id="panel" aria-label="財報">
-      <div class="panelhead">
-        <span class="paneltitle">財報</span>
-        <div class="sp"></div>
-        <span class="ver" id="vermark">Safari版 v38-20261219</span>
-        <button id="collapse" type="button">收合 ▾</button>
-      </div>
-      <div class="panelbody" id="panelbody"><div class="empty">財報載入中…（台積電 2330，12/17 收盤快照）</div></div>
-    </section>
   </main>
 </div>
 <div id="buildingWrap" role="dialog" aria-modal="true" aria-label="大樓持股">
@@ -467,7 +442,7 @@ main.panel-closed #chartwrap{flex:1 1 auto;height:auto;min-height:0}
       </form>
       <datalist id="hlist"></datalist>
       <div id="hmsg" role="alert"></div>
-      <div class="bnote">股數、成本與下方設定只存在這台裝置的瀏覽器，不會上傳；報價查詢只送股票代號，不送股數與成本。換手機或清除瀏覽資料就要重新輸入。點任一棟大樓可跳到該檔 K 線與財報。</div>
+      <div class="bnote">股數、成本與下方設定只存在這台裝置的瀏覽器，不會上傳；報價查詢只送股票代號，不送股數與成本。換手機或清除瀏覽資料就要重新輸入。點任一棟大樓可跳到該檔 K 線。</div>
     </section>
     <section class="bcard" aria-label="選擇城市">
       <h3>城市 <small>大樓所在的天際線</small></h3>
@@ -502,7 +477,7 @@ main.panel-closed #chartwrap{flex:1 1 auto;height:auto;min-height:0}
       <circle cx="50" cy="19" r="2.4" fill="#d4af37"/>
     </svg></div>
 </div>
-<div id="drawerWrap" role="dialog" aria-modal="true" aria-label="法人動向、台指期未平倉、個股利多利空與投行評等">
+<div id="drawerWrap" role="dialog" aria-modal="true" aria-label="法人動向、台指期未平倉、財報、個股利多利空與投行評等">
   <div id="drawerBack"></div>
   <div id="drawer">
     <div class="drawerhead">
@@ -522,7 +497,7 @@ main.panel-closed #chartwrap{flex:1 1 auto;height:auto;min-height:0}
 <noscript><div style="padding:24px;line-height:1.7">這個看盤頁需要開啟 JavaScript 才能顯示行情，請在 Safari 設定裡開啟後重新整理。</div></noscript>
 <script>
 "use strict";
-var APP_VERSION = "v38-20261219";
+var APP_VERSION = "v39-20261219";
 /* ---------- 全部上市櫃目錄（搜尋與大樓持股共用） ----------
    來源：臺灣證券交易所 ISIN 上市證券一覽表＋櫃買中心上櫃證券一覽表，
    2026-12-18 開盤前逐檔核對（12/18 新上市 7843/7861/7901、新上櫃 4565/7801/7872 已納入）。上市 1,407 檔＋上櫃 1,030 檔＝2,437 檔，含普通股、
@@ -1344,20 +1319,9 @@ Array.prototype.forEach.call(document.querySelectorAll(".seg button"),function(b
 if(window.ResizeObserver){ new ResizeObserver(function(){ draw(); }).observe($("chartwrap")); }
 window.addEventListener("resize",function(){ draw(); });
 
-/* ---------- 下半部欄位：財報（填滿欄位，可捲動） ---------- */
+/* ---------- 財報：盤面下方不常駐，點選單「財報」才在抽屜顯示，空間給 K 線放大 ---------- */
 $("vermark").textContent="Safari版 "+APP_VERSION;
-$("collapse").addEventListener("click",function(){
-  var p=$("panel"), closed=!p.classList.contains("closed");
-  if(closed) p.classList.add("closed"); else p.classList.remove("closed");
-  var mn=document.querySelector("main");
-  if(mn){ if(closed) mn.classList.add("panel-closed"); else mn.classList.remove("panel-closed"); }
-  $("collapse").textContent=closed?"展開 ▴":"收合 ▾";
-  setTimeout(draw,60);
-});
 function renderPanel(){
-  var body=$("panelbody");
-  if(!$("earnBox")) body.innerHTML="<div id='earnBox'></div>";
-  renderEarnings();
   if(drawerOpen) renderDrawer();
 }
 /* 只顯示來源實際回傳的欄位；沒有回傳就不列，不補假數字 */
@@ -1382,9 +1346,9 @@ function earnSec(title,items){
   if(!inner) return "";
   return "<div class='earnsec'><h3>"+esc(title)+"</h3><div class='kv'>"+inner+"</div></div>";
 }
-function renderEarnings(){
-  var q=state.quote, el=$("earnBox"); if(!el) return;
-  if(!q){ el.innerHTML="<div class='empty'>財報載入中…</div>"; el._html=""; return; }
+function earningsHTML(){
+  var q=state.quote;
+  if(!q) return "<div class='empty'>財報載入中…</div>";
   if(q._quoteOnly){
     var qhtml=earnSec("價格（收盤快照）",[
       kv("收盤價",fmtP(num(q.last)),"TWD"),
@@ -1397,8 +1361,7 @@ function renderEarnings(){
     qhtml+="<div class='srcnote'>價格與 K 線為內嵌快照（"+QUOTES_ALL.asof+
       " 核對，資料為 "+QUOTES_ALL.date+" 收盤，非即時）；連得上即時來源自動更新。財報基本面快照涵蓋 "+SNAP_COUNT+
       " 檔熱門股，其餘標的連得上即時來源時自動補上。</div>";
-    if(el._html!==qhtml){ el._html=qhtml; el.innerHTML=qhtml; }
-    return;
+    return qhtml;
   }
   var ev=q.EventData||{}, html="";
   if(ev.next_earnings_date){
@@ -1446,7 +1409,10 @@ function renderEarnings(){
     ("價格、K 線與財報為內嵌快照（"+SNAPSHOT.asof+" 核對，資料為 "+QUOTES_ALL.date+" 收盤，非即時）；連得上即時來源自動更新。"):
     ("資料來源："+esc(q._src||"CNBC")+" 基本面欄位，隨報價一併更新。"))+
     "TTM 為近四季合計，預估值為來源預估。數字僅供參考，請以公司財報與交易所公告為準。</div>";
-  if(el._html!==html){ el._html=html; el.innerHTML=html; }
+  return html;
+}
+function renderEarnings(){
+  if(drawerOpen&&drawerView==="earnings") renderDrawer();
 }
 
 /* ---------- 投行評等抽屜：評等／利多重點／利多利空新聞／財報 ----------
@@ -1735,11 +1701,13 @@ function renderDrawer(){
   var name=(state.zh?state.zh.split(" ")[0]:((q&&q.name)||code));
   var p=curPrice();
   var viewTitles={inst:name+"（"+code+"）法人動向",futures:"台指期未平倉口數",
+    earnings:name+"（"+code+"）財報",
     news:name+"（"+code+"）個股利多利空",analyst:name+"（"+code+"）投行評等"};
   $("drawerTitle").textContent=viewTitles[drawerView]||viewTitles.analyst;
   $("drawerSub").textContent=(drawerView==="futures"?"三大法人台指期（TX）未平倉":
     ((isFinite(p)?("現價 "+fmtP(p)+"　"):"")+
     (drawerView==="inst"?"外資／投信／自營商買賣超":
+     drawerView==="earnings"?"財報與關鍵數字":
      drawerView==="news"?"即時新聞，依標題分類利多／利空":
      ((snap?("評等快照："+ANALYST.asof+" 更新"):"評等與新聞即時抓取")+
       ((drawerLiveFor===code&&drawerLiveTv)?"　·　共識已即時更新":"")))));
@@ -1749,6 +1717,11 @@ function renderDrawer(){
   if(drawerView==="inst"||drawerView==="futures"){
     var h2=drawerView==="inst"?instSection(code,name):futSection();
     if(body._html!==h2){ body._html=h2; body.innerHTML=h2; }
+    return;
+  }
+  if(drawerView==="earnings"){
+    var eh="<div class='dsec'>"+earningsHTML()+"</div>";
+    if(body._html!==eh){ body._html=eh; body.innerHTML=eh; }
     return;
   }
   var html="";
@@ -1835,7 +1808,7 @@ function renderDrawer(){
     }
   }
   html+="</div>";
-  /* --- 財報（投行評等頁保留；選單「財報」展開下半部財報） --- */
+  /* --- 財報（投行評等頁保留；選單「財報」在抽屜顯示完整財報） --- */
   if(drawerView!=="news"){
   html+="<div class='dsec'><h3>財報 <small>來源："+esc((q&&q._src)||"CNBC")+" 基本面欄位</small></h3>";
   if(q){
@@ -1891,23 +1864,7 @@ function tryLiveAnalyst(){
     drawerLiveState="fail"; renderDrawer();
   });
 }
-function showEarnings(){
-  closeDrawer();
-  var p=$("panel");
-  if(p.classList.contains("closed")){
-    p.classList.remove("closed");
-    var mn=document.querySelector("main");
-    if(mn) mn.classList.remove("panel-closed");
-    $("collapse").textContent="收合 ▾";
-    setTimeout(draw,60);
-  }
-  renderPanel();
-  $("panelbody").scrollTop=0;
-  p.classList.add("flash");
-  setTimeout(function(){ p.classList.remove("flash"); },900);
-}
 function openDrawer(view){
-  if(view==="earnings"){ showEarnings(); return; }
   if(view) drawerView=view;
   drawerOpen=true;
   $("drawerWrap").classList.add("open");
@@ -1915,6 +1872,7 @@ function openDrawer(view){
   renderDrawer();
   if(drawerView==="inst") fetchInst(state.code);
   else if(drawerView==="futures") fetchFutures(false);
+  else if(drawerView==="earnings"){ /* 財報隨報價載入，直接顯示 */ }
   else { tryLiveAnalyst(); fetchNews(state.code); }
 }
 $("drawerBody").addEventListener("click",function(e){
@@ -2085,7 +2043,6 @@ function loadSymbol(code){
   chartMsg(special?esc(special.note):null);
   $("qname").textContent=state.zh?state.zh.split(" ")[0]:code;
   $("qcode").textContent=code+(state.market?(" · "+state.market):" · 台股");
-  $("panelbody").scrollTop=0;
   if(state.quote){ renderQuote(); }
   else{
     $("price").textContent=special&&special.label?special.label:"—";
@@ -2098,7 +2055,7 @@ function loadSymbol(code){
   /* 抽屜開著切換標的：評等與新聞即時抓新標的 */
   if(drawerOpen){
     if(drawerView==="inst") fetchInst(code);
-    else if(drawerView!=="futures"){ tryLiveAnalyst(); fetchNews(code); }
+    else if(drawerView!=="futures"&&drawerView!=="earnings"){ tryLiveAnalyst(); fetchNews(code); }
     renderDrawer();
   }
   /* 報價與 K 線分開載入：任一成功就先顯示，不再全有全無 */
@@ -2119,7 +2076,6 @@ function loadSymbol(code){
       msg="行情載入失敗，請檢查網路後再試一次。<br><small>"+detail+"</small>";
     if(state.daily.length&&state.quote){ chartMsg(special?esc(special.note):null); return; }
     if(!state.quote&&!state.daily.length){
-      $("panelbody").innerHTML="<div class='empty'>"+esc(special?special.note:(state.zh||code)+"（"+code+"）暫時沒有價格與財報可顯示。")+"</div>";
       if(special&&special.label){ $("price").textContent=special.label; $("chg").textContent=special.sub||""; }
     }
     if(special&&!state.quote&&!state.daily.length){
