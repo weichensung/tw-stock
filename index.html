@@ -398,7 +398,7 @@ main.panel-closed #chartwrap{flex:1 1 auto;height:auto;min-height:0}
       <div class="panelhead">
         <span class="paneltitle">財報</span>
         <div class="sp"></div>
-        <span class="ver" id="vermark">Safari版 v34-20261218</span>
+        <span class="ver" id="vermark">Safari版 v35-20261219</span>
         <button id="collapse" type="button">收合 ▾</button>
       </div>
       <div class="panelbody" id="panelbody"><div class="empty">財報載入中…（台積電 2330，12/17 收盤快照）</div></div>
@@ -477,7 +477,7 @@ main.panel-closed #chartwrap{flex:1 1 auto;height:auto;min-height:0}
 <noscript><div style="padding:24px;line-height:1.7">這個看盤頁需要開啟 JavaScript 才能顯示行情，請在 Safari 設定裡開啟後重新整理。</div></noscript>
 <script>
 "use strict";
-var APP_VERSION = "v34-20261218";
+var APP_VERSION = "v35-20261219";
 /* ---------- 全部上市櫃目錄（搜尋與大樓持股共用） ----------
    來源：臺灣證券交易所 ISIN 上市證券一覽表＋櫃買中心上櫃證券一覽表，
    2026-12-18 開盤前逐檔核對（12/18 新上市 7843/7861/7901、新上櫃 4565/7801/7872 已納入）。上市 1,407 檔＋上櫃 1,030 檔＝2,437 檔，含普通股、
@@ -1159,6 +1159,10 @@ function draw(){
   var volH=Math.round(plotH*0.18), priceH=plotH-volH-6;
   var hi=-Infinity,lo=Infinity,vmax=0;
   bars.forEach(function(b){ hi=Math.max(hi,b.h); lo=Math.min(lo,b.l); vmax=Math.max(vmax,b.v); });
+  /* 現價延伸線認目前顯示價格（報價大字），無報價時退回最後一根收盤 */
+  var q=state.quote, curP=q?num(q.last):NaN;
+  if(!isFinite(curP)||curP<=0){ var lb0=v.all[v.all.length-1]; curP=lb0?lb0.c:NaN; }
+  if(state.offset===0&&isFinite(curP)&&curP>0){ hi=Math.max(hi,curP); lo=Math.min(lo,curP); }
   var span=(hi-lo)||1; hi+=span*0.06; lo-=span*0.06;
   function X(i){ return padL+plotW*(i+0.5)/bars.length; }
   function Y(p){ return padT+priceH*(hi-p)/(hi-lo); }
@@ -1194,18 +1198,21 @@ function draw(){
     var yo=Y(b.o), yc=Y(b.c), top=Math.min(yo,yc), hgt=Math.max(1,Math.abs(yc-yo));
     ctx.fillRect(x-bw/2,top,bw,hgt);
   });
-  /* 最新價虛線 */
-  var lastBar=v.all[v.all.length-1];
-  if(lastBar&&state.offset===0){
-    var ly=Y(lastBar.c);
-    if(ly>padT&&ly<padT+priceH){
-      ctx.strokeStyle=lastBar.c>=lastBar.o?up:down; ctx.setLineDash([4,4]);
-      ctx.beginPath(); ctx.moveTo(padL,ly); ctx.lineTo(padL+plotW,ly); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle=lastBar.c>=lastBar.o?up:down;
-      ctx.fillRect(padL+plotW+2,ly-9,axisW-4,18);
-      ctx.fillStyle="#fff"; ctx.textAlign="center";
-      ctx.fillText(fmtP(lastBar.c),padL+plotW+axisW/2,ly);
-    }
+  /* 現價延伸線：目前顯示價格水平虛線延伸到圖表右邊，右側標現價，
+     顏色隨當日漲跌（漲紅、跌綠、平盤灰）；日/週/月K都顯示，
+     拖曳看歷史時現價超出可視範圍就貼齊上下緣，標籤仍在右側 */
+  if(isFinite(curP)&&curP>0){
+    var chg=q?num(q.change):NaN, lastBar=v.all[v.all.length-1];
+    var lineCol=isFinite(chg)?(chg>0?up:(chg<0?down:muted))
+      :(lastBar&&lastBar.c<lastBar.o?down:up);
+    var ly=Math.max(padT+9,Math.min(padT+priceH-9,Y(curP)));
+    ctx.strokeStyle=lineCol; ctx.lineWidth=1; ctx.setLineDash([6,4]);
+    ctx.beginPath(); ctx.moveTo(padL,ly); ctx.lineTo(padL+plotW,ly); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle=lineCol;
+    ctx.fillRect(padL+plotW+2,ly-9,axisW-4,18);
+    ctx.fillStyle="#fff"; ctx.font="bold 11px system-ui,sans-serif"; ctx.textAlign="center";
+    ctx.fillText(fmtP(curP),padL+plotW+axisW/2,ly);
+    ctx.font="11px system-ui,sans-serif";
   }
   /* 十字線 */
   if(state.cross>=v.start&&state.cross<v.end){
@@ -2384,7 +2391,7 @@ function scanNow(){
     var changed=!state.quote||q.last!==state.quote.last||q.last_time!==state.quote.last_time;
     state.quote=q; state.snapQuote=false; mergeToday();
     activeScanSeq=mySeq; renderQuote(); activeScanSeq=0;
-    if(changed) draw();
+    draw(); /* 每掃描一次重畫，現價延伸線跟著即時價移動 */
     if(hadQuote) renderEarnings(); else { renderPanel(); if(state.daily.length) chartMsg(null); }
     if(buildingOpen) renderBuilding();
   }).catch(function(){ scanQuoteInFlight=false;
