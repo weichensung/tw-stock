@@ -483,7 +483,7 @@ main.panel-closed #chartwrap{flex:1 1 auto;height:auto;min-height:0}
 <noscript><div style="padding:24px;line-height:1.7">這個看盤頁需要開啟 JavaScript 才能顯示行情，請在 Safari 設定裡開啟後重新整理。</div></noscript>
 <script>
 "use strict";
-var APP_VERSION = "v36-20261219";
+var APP_VERSION = "v37-20261219";
 /* ---------- 全部上市櫃目錄（搜尋與大樓持股共用） ----------
    來源：臺灣證券交易所 ISIN 上市證券一覽表＋櫃買中心上櫃證券一覽表，
    2026-12-18 開盤前逐檔核對（12/18 新上市 7843/7861/7901、新上櫃 4565/7801/7872 已納入）。上市 1,407 檔＋上櫃 1,030 檔＝2,437 檔，含普通股、
@@ -1165,10 +1165,10 @@ function draw(){
   var volH=Math.round(plotH*0.18), priceH=plotH-volH-6;
   var hi=-Infinity,lo=Infinity,vmax=0;
   bars.forEach(function(b){ hi=Math.max(hi,b.h); lo=Math.min(lo,b.l); vmax=Math.max(vmax,b.v); });
-  /* 現價延伸線認目前顯示價格（報價大字），無報價時退回最後一根收盤 */
-  var q=state.quote, curP=q?num(q.last):NaN;
-  if(!isFinite(curP)||curP<=0){ var lb0=v.all[v.all.length-1]; curP=lb0?lb0.c:NaN; }
-  if(state.offset===0&&isFinite(curP)&&curP>0){ hi=Math.max(hi,curP); lo=Math.min(lo,curP); }
+  /* 延伸線認點選的那根 K 棒收盤價（state.cross），未點選預設最新一根；
+     不認當日現價／收盤價，即時掃描重畫也不覆蓋點選 */
+  var selIdx=(state.cross>=0&&state.cross<v.all.length)?state.cross:v.all.length-1;
+  var selBar=v.all[selIdx], selP=selBar?selBar.c:NaN;
   var span=(hi-lo)||1; hi+=span*0.06; lo-=span*0.06;
   function X(i){ return padL+plotW*(i+0.5)/bars.length; }
   function Y(p){ return padT+priceH*(hi-p)/(hi-lo); }
@@ -1204,37 +1204,34 @@ function draw(){
     var yo=Y(b.o), yc=Y(b.c), top=Math.min(yo,yc), hgt=Math.max(1,Math.abs(yc-yo));
     ctx.fillRect(x-bw/2,top,bw,hgt);
   });
-  /* 現價延伸線：目前顯示價格水平虛線延伸到圖表右邊，右側標現價，
-     顏色隨當日漲跌（漲紅、跌綠、平盤灰）；日/週/月K都顯示，
-     拖曳看歷史時現價超出可視範圍就貼齊上下緣，標籤仍在右側 */
-  if(isFinite(curP)&&curP>0){
-    var chg=q?num(q.change):NaN, lastBar=v.all[v.all.length-1];
-    var lineCol=isFinite(chg)?(chg>0?up:(chg<0?down:muted))
-      :(lastBar&&lastBar.c<lastBar.o?down:up);
-    var ly=Math.max(padT+9,Math.min(padT+priceH-9,Y(curP)));
+  /* 延伸線：點選 K 棒（未點選為最新一根）的收盤價水平虛線延伸到圖表右邊，
+     右側標該棒收盤價，顏色依該棒漲跌（收>開紅、收<開綠、平盤灰，與 K 棒同色）；
+     日/週/月K都適用，點選棒不在可視範圍時貼齊上下緣，標籤仍在右側 */
+  if(selBar&&isFinite(selP)&&selP>0){
+    var lineCol=selBar.c>selBar.o?up:(selBar.c<selBar.o?down:muted);
+    var ly=Math.max(padT+9,Math.min(padT+priceH-9,Y(selP)));
     ctx.strokeStyle=lineCol; ctx.lineWidth=1; ctx.setLineDash([6,4]);
     ctx.beginPath(); ctx.moveTo(padL,ly); ctx.lineTo(padL+plotW,ly); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle=lineCol;
     ctx.fillRect(padL+plotW+2,ly-9,axisW-4,18);
     ctx.fillStyle="#fff"; ctx.font="bold 11px system-ui,sans-serif"; ctx.textAlign="center";
-    ctx.fillText(fmtP(curP),padL+plotW+axisW/2,ly);
+    ctx.fillText(fmtP(selP),padL+plotW+axisW/2,ly);
     ctx.font="11px system-ui,sans-serif";
   }
-  /* 十字線 */
+  /* 十字線＋點選棒資訊：資訊列與延伸線認同一根（點選棒，未點選為最新一根） */
   if(state.cross>=v.start&&state.cross<v.end){
-    var ci=state.cross-v.start, cb=bars[ci], cx=X(ci);
+    var ci=state.cross-v.start, cx=X(ci);
     ctx.strokeStyle=cross; ctx.setLineDash([3,3]);
     ctx.beginPath(); ctx.moveTo(cx,padT); ctx.lineTo(cx,volTop+volH); ctx.stroke(); ctx.setLineDash([]);
-    var prev=ci>0?bars[ci-1]:(v.start>0?v.all[v.start-1]:null);
-    var chgTxt="";
-    if(prev){ var dchg=cb.c-prev.c, dp=prev.c?dchg/prev.c*100:0;
+  }
+  if(selBar){
+    var prev=selIdx>0?v.all[selIdx-1]:null, chgTxt="";
+    if(prev){ var dchg=selBar.c-prev.c, dp=prev.c?dchg/prev.c*100:0;
       chgTxt=" 漲跌 <b class='"+(dchg>0?"up":dchg<0?"down":"")+"'>"+(dchg>0?"+":"")+fmtP(dchg)+" ("+(dp>0?"+":"")+dp.toFixed(2)+"%)</b>"; }
-    $("crossinfo").innerHTML="<b>"+esc(cb.date)+"</b>"+(cb.today?"（今日形成中）":"")+
-      " 開 <b>"+fmtP(cb.o)+"</b> 高 <b>"+fmtP(cb.h)+"</b> 低 <b>"+fmtP(cb.l)+"</b> 收 <b>"+fmtP(cb.c)+"</b> 量 <b>"+fmtVol(cb.v)+"</b>"+chgTxt;
+    $("crossinfo").innerHTML="<b>"+esc(selBar.date)+"</b>"+(selBar.today?"（今日形成中）":"")+
+      " 開 <b>"+fmtP(selBar.o)+"</b> 高 <b>"+fmtP(selBar.h)+"</b> 低 <b>"+fmtP(selBar.l)+"</b> 收 <b>"+fmtP(selBar.c)+"</b> 量 <b>"+fmtVol(selBar.v)+"</b>"+chgTxt;
   }else{
-    var lb=bars[bars.length-1];
-    $("crossinfo").innerHTML=lb?("<b>"+esc(lb.date)+"</b>"+(lb.today?"（今日形成中）":"")+
-      " 開 <b>"+fmtP(lb.o)+"</b> 高 <b>"+fmtP(lb.h)+"</b> 低 <b>"+fmtP(lb.l)+"</b> 收 <b>"+fmtP(lb.c)+"</b> 量 <b>"+fmtVol(lb.v)+"</b>"):"";
+    $("crossinfo").innerHTML="";
   }
   canvas._geom={padL:padL,plotW:plotW,start:v.start,n:bars.length};
 }
@@ -2511,7 +2508,7 @@ function scanNow(){
     var changed=!state.quote||q.last!==state.quote.last||q.last_time!==state.quote.last_time;
     state.quote=q; state.snapQuote=false; mergeToday();
     activeScanSeq=mySeq; renderQuote(); activeScanSeq=0;
-    draw(); /* 每掃描一次重畫，現價延伸線跟著即時價移動 */
+    draw(); /* 每掃描一次重畫；延伸線認點選棒收盤價，不被即時價拉回（點選最新棒時隨其收盤更新） */
     if(hadQuote) renderEarnings(); else { renderPanel(); if(state.daily.length) chartMsg(null); }
     if(buildingOpen) renderBuilding();
   }).catch(function(){ scanQuoteInFlight=false;
