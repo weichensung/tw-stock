@@ -182,6 +182,12 @@ main.panel-closed #chartwrap{flex:1 1 auto;height:auto;min-height:0}
 .newsitem .nt a{color:var(--ink);text-decoration:none}
 .newsitem .nt a:active{text-decoration:underline}
 .newsitem .nm{color:var(--muted);font-size:12px;margin-top:3px}
+.newsfilter{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}
+.newsfilter button{border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+  border-radius:999px;padding:6px 13px;font-size:13px;font-weight:600;cursor:pointer;min-height:34px}
+.newsfilter button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.newsretry{border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+  border-radius:10px;padding:8px 18px;font-size:14px;font-weight:700;cursor:pointer;min-height:40px;margin-top:10px}
 .dtable{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
 .dtable th{color:var(--muted);font-weight:600;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
 .dtable th:first-child,.dtable td:first-child{text-align:left}
@@ -398,7 +404,7 @@ main.panel-closed #chartwrap{flex:1 1 auto;height:auto;min-height:0}
       <div class="panelhead">
         <span class="paneltitle">財報</span>
         <div class="sp"></div>
-        <span class="ver" id="vermark">Safari版 v35-20261219</span>
+        <span class="ver" id="vermark">Safari版 v36-20261219</span>
         <button id="collapse" type="button">收合 ▾</button>
       </div>
       <div class="panelbody" id="panelbody"><div class="empty">財報載入中…（台積電 2330，12/17 收盤快照）</div></div>
@@ -477,7 +483,7 @@ main.panel-closed #chartwrap{flex:1 1 auto;height:auto;min-height:0}
 <noscript><div style="padding:24px;line-height:1.7">這個看盤頁需要開啟 JavaScript 才能顯示行情，請在 Safari 設定裡開啟後重新整理。</div></noscript>
 <script>
 "use strict";
-var APP_VERSION = "v35-20261219";
+var APP_VERSION = "v36-20261219";
 /* ---------- 全部上市櫃目錄（搜尋與大樓持股共用） ----------
    來源：臺灣證券交易所 ISIN 上市證券一覽表＋櫃買中心上櫃證券一覽表，
    2026-12-18 開盤前逐檔核對（12/18 新上市 7843/7861/7901、新上櫃 4565/7801/7872 已納入）。上市 1,407 檔＋上櫃 1,030 檔＝2,437 檔，含普通股、
@@ -1408,11 +1414,13 @@ function renderEarnings(){
 }
 
 /* ---------- 投行評等抽屜：評等／利多重點／利多利空新聞／財報 ----------
-   Safari 公開頁 fetch 全滅，故評等／新聞 6 檔內嵌建置時快照（ANALYST，標示時間；評等共識 2026-12-17 早晨更新，新聞為 12/15–12/16 最新相關報導）；
-   開抽屜時另嘗試即時抓 TradingView 共識（app 內／一般瀏覽器可通），成功就更新數字，
-   失敗就用快照、不報錯。
-   非快照標的：即時抓得到共識就顯示，抓不到誠實說明，財報仍顯示目前標的數字。 */
-var ANALYST = {"asof":"2026-12-18 18:52","data":{"2330":{"mk":"TW","tv":{"buy":35,"hold":1,"sell":0,"total":36,"mark":1.1,"avg":3434.21875,"med":3339,"hi":5000,"lo":2700},"news":[{"t":"三大法人買賣超 – 外資買超(2330)台積電、(2891)中信金，投信買超(6669)緯穎、(1301)台塑，法人合計買超205.02億元","d":"12/18","s":"永豐金證券","u":"","c":"bull"},{"t":"2330 台積電 - 這些股票本益比30倍以上貴死了，等10倍以下再買- 股市爆料同學會","d":"12/18","s":"CMoney","u":"","c":"neu"},{"t":"【即時新聞】台積電(2330)17日成交值霸榜全市場，AI晶片需求升溫市場資金挹注！","d":"12/18","s":"CMoney投資網誌","u":"","c":"neu"},{"t":"【零股排行榜】 盤中零股成交量TOP 20｜0050 元大台灣50、00406A 主動中信台灣收益、0056 元大高股息、00919 群益台灣精選高息、2330 台積電 (1218)｜豐雲學堂2026 年 12 月","d":"12/18","s":"永豐金證券","u":"","c":"neu"},{"t":"2330 台積電 - 〈台股盤後〉漲逾千點後收斂終場僅漲170點失守3萬9 營建、工業電腦族群走強- 股市爆料同學會","d":"12/18","s":"CMoney","u":"","c":"bull"},{"t":"【即時新聞】台積電(2330)強勢反彈，這「3檔代工概念股」竟逆勢遭調節！","d":"12/18","s":"CMoney投資網誌","u":"","c":"neu"},{"t":"【即時新聞】台積電受ADR大漲7.1%激勵，開盤強彈65元收復月線關卡","d":"12/18","s":"CMoney投資網誌","u":"","c":"bull"},{"t":"2330 台積電 - 【即時新聞】台積電受ADR大漲7.1%激勵，開盤強彈65元收復月線關卡- 股市爆料同學會","d":"12/18","s":"CMoney","u":"","c":"bull"},{"t":"2330 台積電 - 從「快牛」變「慢牛」！繳完學費後留下的8個抗震選股真心話- 股市爆料同學會","d":"12/18","s":"CMoney","u":"","c":"neu"}]},"2317":{"mk":"TW","tv":{"buy":13,"hold":1,"sell":0,"total":14,"mark":1.18,"avg":343.609839,"med":335,"hi":435,"lo":267},"news":[{"t":"2317 鴻海 - 12/18(五) 投信 - 股市爆料同學會","d":"12/18","s":"CMoney","u":"","c":"neu"},{"t":"鴻海（2317）旗下鴻佰傳輝達晶片失竊，營運與出口管制有何影響？","d":"12/18","s":"口袋證券","u":"","c":"neu"},{"t":"台股收漲170點、38,437點 成交值破兆元 2317鴻海收222.5元、外資轉買超","d":"12/18","s":"品傳媒","u":"","c":"bull"},{"t":"【即時新聞】鴻海子公司爆近百片輝達晶片失竊案，法人評估營運影響有限！","d":"12/18","s":"CMoney投資網誌","u":"","c":"neu"},{"t":"2317 鴻海 - 輝達若直接委製出租機櫃大摩估鴻海、緯創有望接單- 股市爆料同學會","d":"12/18","s":"CMoney","u":"","c":"neu"},{"t":"【即時新聞】鴻海無懼旗下鴻佰晶片盜賣事件干擾，股價盤中最高攻上221元！","d":"12/18","s":"CMoney投資網誌","u":"","c":"neu"},{"t":"2317 鴻海 - 高盛你這渣男， 今天又在喊劍指400， 結果賣超第一名😔 - 股市爆料同學會","d":"12/18","s":"CMoney","u":"","c":"bear"},{"t":"2317 鴻海 - 鴻海攜手樂天醫藥開發AI治療規劃軟體推進頭頸癌光免疫療法精準化- 股市爆料同學會","d":"12/18","s":"CMoney","u":"","c":"neu"},{"t":"2317 鴻海 - 今天尾盤是一些人套在裡面垂死掙扎- 股市爆料同學會","d":"12/18","s":"CMoney","u":"","c":"neu"}]},"2454":{"mk":"TW","tv":{"buy":23,"hold":1,"sell":0,"total":24,"mark":1.13,"avg":6139.962963,"med":6000,"hi":10400,"lo":4000},"news":[{"t":"三大法人買賣超 – 外資買超(2454)聯發科、(3661)世芯-KY，投信買超(6669)緯穎、(3443)創意，法人合計買超129.5億元","d":"12/18","s":"永豐金證券","u":"","c":"bull"},{"t":"2454 聯發科 - 美國吵架王- 股市爆料同學會","d":"12/18","s":"CMoney","u":"","c":"neu"},{"t":"台股重返3萬9！台積電衝上2160元 聯發科、日月光飆漲4%","d":"12/18","s":"Yahoo股市","u":"","c":"bull"},{"t":"AI續熱聯發科、宇川擴廠卡位- 日報","d":"12/18","s":"工商時報","u":"","c":"neu"},{"t":"聯發科（2454）傳混用台積電 CoWoS 與英特爾 EMIB，兩種封裝差在哪？","d":"12/17","s":"口袋證券","u":"","c":"neu"},{"t":"聯發科 代子公司旭源投資(股)公司公告高速鐵路新竹車站特定區專(二)地上權案之裝修工程及購置機器設備","d":"12/18","s":"CMoney","u":"","c":"neu"},{"t":"不只聯發科！三台廠擠進 IC 設計營收十強，榜首輝達佔比六成五","d":"12/18","s":"鏈新聞 ABMedia","u":"","c":"neu"},{"t":"盤後分析：台股反彈挑戰年線受阻，台積電、聯發科仍是多頭指標","d":"12/18","s":"富聯網","u":"","c":"neu"},{"t":"防聯發科天價「關禁閉」重演！台股警示制度今再鬆綁 權值股處置估減9成 | 太報","d":"12/18","s":"LINE TODAY","u":"","c":"neu"}]},"2308":{"mk":"TW","tv":{"buy":15,"hold":1,"sell":0,"total":16,"mark":1.18,"avg":2178.047619,"med":2150,"hi":4120,"lo":1370},"news":[{"t":"台達電（2308）做什麼？營收創歷史新高，股價卻上演千元保衛戰？從電源龍頭到 AI 資料中心布局一次看｜股市話題","d":"12/18","s":"永豐金證券","u":"","c":"bull"},{"t":"台達電強漲6%重返千金股「該追嗎」？分析師曝關鍵：短線客要再等等","d":"12/17","s":"Yahoo股市","u":"","c":"bull"},{"t":"【即時新聞】台達電發揮權值股撐盤要角帶動股價大漲3.9%站上1,075元","d":"12/18","s":"CMoney投資網誌","u":"","c":"bull"},{"t":"台股破底翻後誰最有戲？法人點名12檔強勢股 台達電、聯發科入列","d":"12/18","s":"財訊","u":"","c":"neu"},{"t":"台達電攻AI電力氫能，檳城擴產拚HVDC","d":"12/18","s":"台視全球資訊網","u":"","c":"bull"},{"t":"單月狂收719億、AI營收占比逼近5成！這「電源大廠」再闢新戰場 商機一路延伸至太空","d":"12/18","s":"FTNN 新聞網","u":"","c":"neu"},{"t":"2308 台達電- 《台達電》12/17 誰在大買？【港商麥格理】買超656 張居冠 - 股市爆料同學會","d":"12/17","s":"CMoney","u":"","c":"bull"},{"t":"台股兩日低點暴拉3300點！台達電重返千元、PCB散熱股飆漲4大法人揭反彈關卡：它估上緣38500點 - 上市櫃","d":"12/17","s":"旺得富理財網","u":"","c":"bull"},{"t":"台達電 (2308) 本公司公告擬取得不動產使用權資產","d":"12/17","s":"GeneOnline","u":"","c":"neu"}]},"2382":{"mk":"TW","tv":{"buy":13,"hold":2,"sell":0,"total":15,"mark":1.25,"avg":378.111111,"med":392.5,"hi":450,"lo":270},"news":[{"t":"三大法人買賣超 – 外資買超(2330)台積電、(2891)中信金，投信買超(6669)緯穎、(1301)台塑，法人合計買超205.02億元","d":"12/18","s":"永豐金證券","u":"","c":"bull"},{"t":"1表看》鴻海、廣達、緯創…它明年營收估暴增67％衝破7兆！法人為何對毛利率轉趨保守？ - 上市櫃","d":"12/18","s":"旺得富理財網","u":"","c":"neu"},{"t":"鴻海、廣達都漲贏它！「這檔AI代工大廠」明年營收估暴增68％破7兆 法人首喊買進、上看175元","d":"12/18","s":"FTNN 新聞網","u":"","c":"bull"},{"t":"2382 廣達- 《廣達》三大法人買超1,149 張，AI 盤中同步發出起漲訊號- 股市爆料同學會","d":"12/17","s":"CMoney","u":"","c":"bull"},{"t":"緯創 Q3 獲利甩開鴻海、廣達！董座：部分 AI 雲端業者將消失","d":"12/18","s":"鏈新聞 ABMedia","u":"","c":"bull"},{"t":"12/18 006208(富邦台50) 持股異動｜新增 1 檔、刪除 1 檔-ETF股長","d":"12/18","s":"CMoney投資網誌","u":"","c":"neu"},{"t":"〈台股盤後〉漲逾千點後收斂 終場僅漲170點失守3萬9 營建、工業電腦族群走強","d":"12/18","s":"TradingView","u":"","c":"bull"},{"t":"快訊／台股繼續衝！開盤大漲","d":"12/18","s":"ETtoday財經雲","u":"","c":"bull"},{"t":"台股早盤暴漲逾1100點！重返39K 台積電開2155元","d":"12/18","s":"台視新聞網","u":"","c":"bull"}]},"0050":{"mk":"TW","tv":{"buy":null,"hold":null,"sell":null,"total":null,"mark":null,"avg":null,"med":null,"hi":null,"lo":null},"news":[{"t":"元大台灣50(0050) 成分股、配息、折溢價｜台股 ETF","d":"12/18","s":"口袋證券","u":"","c":"neu"},{"t":"【零股排行榜】 盤中零股成交量TOP 20｜0050 元大台灣50、00406A 主動中信台灣收益、0056 元大高股息、00919 群益台灣精選高息、2330 台積電 (1218)｜豐雲學堂2026 年 12 月","d":"12/18","s":"永豐金證券","u":"","c":"neu"},{"t":"台股5萬點美夢碎？他重押0050「越攤越平」反虧20萬 過來人揭致命關鍵","d":"12/18","s":"三立新聞","u":"","c":"neu"},{"t":"12/18 0050(元大台灣50) 持股異動｜新增 1 檔-ETF股長","d":"12/18","s":"CMoney投資網誌","u":"","c":"neu"},{"t":"0050 元大台灣50 - 反彈了啦，加碼。 - 股市爆料同學會","d":"12/18","s":"CMoney","u":"","c":"neu"},{"t":"買正2不如買00935？網讚「是沒有耗損的正1.5」 成立3年賺2.4倍贏0050","d":"12/18","s":"旺得富理財網","u":"","c":"neu"},{"t":"0050搭0056、00878還是00919？小心踩到「這個地雷」！林奇芬點名6檔高股息、4種安心配置這樣搭","d":"12/18","s":"今周刊","u":"","c":"neu"},{"t":"009816凱基台灣TOP50是什麼？009816 成分股、手續費、績效表現與0050、006208 終極對比｜豐雲學堂2026 年 12 月","d":"12/18","s":"永豐金證券","u":"","c":"neu"},{"t":"尾盤小心大震盪？「5大指數」成分股今調整 異動盤後生效","d":"12/18","s":"Yahoo股市","u":"","c":"neu"}]}}};
+   評等：6 檔常用標的內嵌共識快照（ANALYST，標示時間）當備援，開抽屜時即時抓
+   TradingView 共識更新；非快照標的即時抓、抓不到誠實說明。
+   新聞：每一檔都即時抓（FinMind 台股新聞，CORS 可通），不內嵌新聞快照；
+   開抽屜／抽屜開著切換標的時抓該檔近幾日新聞，依標題關鍵字分類利多／利空／中性，
+   附來源、時間、連結，可篩選。抓不到誠實顯示原因與重試，不假造、不白屏；
+   muse.ai 公開頁擋外連，該環境會顯示抓不到，GitHub Pages 版即時抓。 */
+var ANALYST = {"asof":"2026-12-18 18:52","data":{"2330":{"mk":"TW","tv":{"buy":35,"hold":1,"sell":0,"total":36,"mark":1.1,"avg":3434.21875,"med":3339,"hi":5000,"lo":2700}},"2317":{"mk":"TW","tv":{"buy":13,"hold":1,"sell":0,"total":14,"mark":1.18,"avg":343.609839,"med":335,"hi":435,"lo":267}},"2454":{"mk":"TW","tv":{"buy":23,"hold":1,"sell":0,"total":24,"mark":1.13,"avg":6139.962963,"med":6000,"hi":10400,"lo":4000}},"2308":{"mk":"TW","tv":{"buy":15,"hold":1,"sell":0,"total":16,"mark":1.18,"avg":2178.047619,"med":2150,"hi":4120,"lo":1370}},"2382":{"mk":"TW","tv":{"buy":13,"hold":2,"sell":0,"total":15,"mark":1.25,"avg":378.111111,"med":392.5,"hi":450,"lo":270}},"0050":{"mk":"TW","tv":{"buy":null,"hold":null,"sell":null,"total":null,"mark":null,"avg":null,"med":null,"hi":null,"lo":null}}}};
 var drawerOpen=false, drawerLiveTv=null, drawerLiveFor="", drawerLiveState="";
 function markWord(mark){
   if(mark==null||!isFinite(mark)) return "";
@@ -1423,6 +1431,85 @@ function markWord(mark){
   return "賣出";
 }
 function curPrice(){ var q=state.quote; var v=q?num(q.last):NaN; return isFinite(v)?v:NaN; }
+/* ---------- 利多／利空新聞：即時抓取（FinMind 台股新聞） ---------- */
+var newsState={code:"",status:"idle",items:[],filter:"all",err:""};
+var BULL_WORDS=[["漲停",2],["大漲",2],["飆漲",2],["強漲",2],["狂飆",2],["噴出",2],
+  ["上漲",1],["收漲",1],["走高",1],["反彈",1],["強勢",1],["創高",1],["新高",1],
+  ["買超",1],["加碼",1],["調升",2],["上修",2],["優於預期",2],["超乎預期",2],
+  ["營收成長",1],["獲利成長",1],["轉盈",2],["接單",1],["擴產",1],["利多",2],
+  ["看好",1],["增持",1],["突破",1],["供不應求",1],["漲價",1],["庫藏股",1],
+  ["回購",1],["利空出盡",2],["無懼",1],["不畏",1],["影響有限",1],["目標價上調",2],
+  ["維持買進",1],["買進評等",1],["熱賣",1],["訂單滿",1],["滿載",1],["領漲",1]];
+var BEAR_WORDS=[["跌停",2],["大跌",2],["重挫",2],["暴跌",2],["崩跌",2],["跳水",2],
+  ["下挫",1],["下跌",1],["收跌",1],["走低",1],["破底",1],["新低",1],["賣超",1],
+  ["減碼",1],["調降",2],["下修",2],["不如預期",2],["低於預期",2],["虧損",1],
+  ["轉虧",2],["衰退",1],["下滑",1],["利空",2],["看壞",1],["降評",2],
+  ["處置",1],["警示股",1],["違約",2],["下市",2],["停牌",1],["裁員",1],
+  ["關廠",1],["罰款",1],["訴訟",1],["失竊",1],["盜賣",1],["召回",1],
+  ["停產",1],["砍單",2],["跌破",1],["弱勢",1],["套牢",1],["目標價下調",2],
+  ["賣出評等",1],["毛利率下滑",1],["獲利衰退",1],["營收衰退",1],
+  ["走弱",1],["重摔",2],["領跌",1],["失靈",1]];
+function classifyNews(title){
+  var t=String(title||""),score=0;
+  BULL_WORDS.forEach(function(w){ if(t.indexOf(w[0])>=0) score+=w[1]; });
+  BEAR_WORDS.forEach(function(w){ if(t.indexOf(w[0])>=0) score-=w[1]; });
+  return score>0?"bull":(score<0?"bear":"neu");
+}
+function newsDateStr(offsetDays){
+  var today=taipeiToday(), p=today.split("-");
+  var d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2])-offsetDays*864e5);
+  return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+
+    String(d.getUTCDate()).padStart(2,"0");
+}
+function fetchNewsDay(code,offsetDays){
+  var url="https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockNews&data_id="+
+    encodeURIComponent(code)+"&start_date="+newsDateStr(offsetDays);
+  return getJSON(url,12000,false).then(function(j){
+    if(!j||j.status!==200) throw new Error((j&&j.msg)||"來源回應異常");
+    return (j.data||[]).filter(function(r){ return r&&r.title; }).map(function(r){
+      var title=String(r.title).trim(), src=String(r.source||"").trim();
+      if(src&&title.slice(-(src.length+3))===" - "+src) title=title.slice(0,-(src.length+3)).trim();
+      return {t:title,s:src,d:String(r.date||""),u:String(r.link||""),c:classifyNews(title)};
+    });
+  });
+}
+function fetchNews(code){
+  if(newsState.code===code&&newsState.status==="loading") return;
+  newsState={code:code,status:"loading",items:[],filter:"all",err:""};
+  renderDrawer();
+  var fails=0,firstErr=null;
+  function grab(offsets){
+    return Promise.all(offsets.map(function(o){
+      return fetchNewsDay(code,o).catch(function(e){
+        fails++; if(!firstErr) firstErr=e; return [];
+      });
+    })).then(function(lists){
+      var all=[]; lists.forEach(function(l){ all=all.concat(l); }); return all;
+    });
+  }
+  grab([0,1,2,3,4]).then(function(items){
+    if(items.length>=8) return items;
+    return grab([5,6,7,8,9]).then(function(more){ return items.concat(more); });
+  }).then(function(items){
+    if(newsState.code!==code) return;
+    var seen={},uniq=[];
+    items.sort(function(a,b){ return a.d<b.d?1:(a.d>b.d?-1:0); });
+    items.forEach(function(n){
+      var key=n.t.replace(/[\s　，。！？、：；「」『』（）()【】\-—|]/g,"");
+      if(seen[key]) return; seen[key]=1; uniq.push(n);
+    });
+    newsState.items=uniq.slice(0,30);
+    if(!newsState.items.length&&fails>0){
+      newsState.status="fail";
+      newsState.err=firstErr?String(firstErr.message||firstErr):"";
+    }else newsState.status="ok";
+    renderDrawer();
+  }).catch(function(e){
+    if(newsState.code!==code) return;
+    newsState.status="fail"; newsState.err=String((e&&e.message)||e||"");
+    renderDrawer();
+  });
+}
 function renderDrawer(){
   if(!drawerOpen) return;
   var body=$("drawerBody"), code=state.code, q=state.quote;
@@ -1432,7 +1519,7 @@ function renderDrawer(){
   $("drawerTitle").textContent=name+"（"+code+"）投行評等";
   var p=curPrice();
   $("drawerSub").textContent=(isFinite(p)?("現價 "+fmtP(p)+"　"):"")+
-    (snap?("評等快照："+ANALYST.asof+" 更新"):"此標的不在內嵌快照名單")+
+    (snap?("評等快照："+ANALYST.asof+" 更新"):"評等與新聞即時抓取")+
     ((drawerLiveFor===code&&drawerLiveTv)?"　·　共識已即時更新":"");
   var html="";
   /* --- 評等共識 --- */
@@ -1454,7 +1541,7 @@ function renderDrawer(){
   }else{
     html+="<div class='empty'>"+(snap?"來源未提供此標的的分析師評等（例如 ETF 無投行評等）。":
       (drawerLiveState==="loading"?"即時評等抓取中…":
-       "即時評等暫時拿不到：Safari 公開頁會擋對外抓取，或來源未提供這檔的分析師評等（小型股／ETF 常見）。價格與財報仍以目前標的數字顯示（快照時間見上方報價列）。"))+"</div>";
+       "即時評等暫時拿不到：連不上即時來源（muse.ai 公開頁擋外連，該環境抓不到；GitHub Pages 版可即時抓），或來源未提供這檔的分析師評等（小型股／ETF 常見）。價格與財報仍以目前標的數字顯示（快照時間見上方報價列）。"))+"</div>";
   }
   html+="</div>";
   /* --- 利多重點 --- */
@@ -1463,8 +1550,8 @@ function renderDrawer(){
     var bp=Math.round(tv.buy/(tv.buy+tv.hold+tv.sell)*100);
     points.push("買進評等占 "+bp+"%（"+tv.buy+" 家買進／"+tv.hold+" 家持有／"+tv.sell+" 家賣出）");
   }
-  if(snap&&snap.news){
-    snap.news.filter(function(n){ return n.c==="bull"; }).slice(0,3).forEach(function(n){
+  if(newsState.code===code&&newsState.status==="ok"){
+    newsState.items.filter(function(n){ return n.c==="bull"; }).slice(0,3).forEach(function(n){
       points.push("利多新聞："+n.t);
     });
   }
@@ -1472,19 +1559,41 @@ function renderDrawer(){
     html+="<div class='dsec'><h3>利多重點 <small>依上方來源數字與新聞標題整理</small></h3><ul class='points'>"+
       points.map(function(x){ return "<li>"+esc(x)+"</li>"; }).join("")+"</ul></div>";
   }
-  /* --- 利多／利空新聞 --- */
-  html+="<div class='dsec'><h3>利多／利空新聞 <small>來源：Yahoo Finance／Google 新聞，快照時間如上；利多利空依標題關鍵字分類</small></h3>";
-  if(snap&&snap.news&&snap.news.length){
-    html+=snap.news.map(function(n){
-      var badge=n.c==="bull"?"<span class='badge bull'>利多</span>":
-        (n.c==="bear"?"<span class='badge bear'>利空</span>":"<span class='badge neu'>中性</span>");
-      var title=n.u?"<a href='"+esc(n.u)+"' target='_blank' rel='noopener'>"+esc(n.t)+"</a>":esc(n.t);
-      return "<div class='newsitem'>"+badge+"<div class='nt'>"+title+
-        "<div class='nm'>"+esc(n.s||"")+(n.d?("　"+esc(n.d)):"")+"</div></div></div>";
-    }).join("");
+  /* --- 利多／利空新聞（即時抓取，不用快照） --- */
+  html+="<div class='dsec'><h3>利多／利空新聞 <small>即時抓取 FinMind 台股新聞，依標題關鍵字分類</small></h3>";
+  if(newsState.code!==code||newsState.status==="loading"||newsState.status==="idle"){
+    html+="<div class='empty'>即時新聞抓取中…</div>";
+  }else if(newsState.status==="fail"){
+    html+="<div class='empty'>即時新聞抓不到：目前環境擋對外連線（如 muse.ai 公開頁，該環境無法即時抓新聞；GitHub Pages 版可即時抓取），或新聞來源暫時無回應"+
+      (newsState.err?("（"+esc(newsState.err)+"）"):"")+"。評等與財報仍顯示目前標的數字。</div>"+
+      "<button type='button' class='newsretry' id='newsRetry'>重新抓取新聞</button>";
+  }else if(!newsState.items.length){
+    html+="<div class='empty'>近 10 日新聞來源未回傳這檔的新聞。</div>"+
+      "<button type='button' class='newsretry' id='newsRetry'>重新抓取新聞</button>";
   }else{
-    html+="<div class='empty'>"+(snap?"快照抓取時來源未回傳此標的新聞。":
-      "新聞只內嵌 6 檔常用標的的快照，這檔暫時沒有新聞可顯示；評等與財報仍即時抓取。")+"</div>";
+    var counts={all:newsState.items.length,bull:0,bear:0,neu:0};
+    newsState.items.forEach(function(n){ counts[n.c]++; });
+    var fdefs=[["all","全部"],["bull","利多"],["bear","利空"],["neu","中性"]];
+    html+="<div class='newsfilter' role='group' aria-label='新聞篩選'>"+fdefs.map(function(f){
+      return "<button type='button' data-news-filter='"+f[0]+"' aria-pressed='"+
+        (newsState.filter===f[0])+"'>"+f[1]+" "+counts[f[0]]+"</button>";
+    }).join("")+"</div>";
+    var shown=newsState.items.filter(function(n){
+      return newsState.filter==="all"||n.c===newsState.filter;
+    });
+    if(!shown.length){
+      html+="<div class='empty'>這個分類目前沒有新聞。</div>";
+    }else{
+      html+=shown.map(function(n){
+        var badge=n.c==="bull"?"<span class='badge bull'>利多</span>":
+          (n.c==="bear"?"<span class='badge bear'>利空</span>":"<span class='badge neu'>中性</span>");
+        var title=(n.u&&/^https?:\/\//.test(n.u))?
+          "<a href='"+esc(n.u)+"' target='_blank' rel='noopener'>"+esc(n.t)+"</a>":esc(n.t);
+        var when=n.d.length>=16?(n.d.slice(5,10).replace("-","/")+" "+n.d.slice(11,16)):n.d;
+        return "<div class='newsitem'>"+badge+"<div class='nt'>"+title+
+          "<div class='nm'>"+esc(n.s||"")+(when?("　"+esc(when)):"")+"</div></div></div>";
+      }).join("");
+    }
   }
   html+="</div>";
   /* --- 財報 --- */
@@ -1506,9 +1615,9 @@ function renderDrawer(){
       kv("本益比 PE",q.pe)+kv("預估本益比",q.fpe)+
       "</div>";
   }else{
-    html+="<div class='empty'>"+(snap?"財報載入中…":"此標的不在內嵌快照名單內，行情載入後才有財報可顯示。")+"</div>";
+    html+="<div class='empty'>財報載入中…</div>";
   }
-  html+="<div class='dnote'>以上為來源公開資料整理，僅供參考、非投資建議；評等會隨投行調整而變，快照時間見上方。</div></div>";
+  html+="<div class='dnote'>以上為來源公開資料整理，僅供參考、非投資建議；新聞為即時抓取、利多利空依標題關鍵字分類，評等會隨投行調整而變。</div></div>";
   var st=body.scrollTop;
   if(body._html!==html){ body._html=html; body.innerHTML=html; body.scrollTop=st; }
 }
@@ -1543,8 +1652,17 @@ function openDrawer(){
   drawerOpen=true;
   $("drawerWrap").classList.add("open");
   $("drawerBody").scrollTop=0; $("drawerBody")._html="";
-  renderDrawer(); tryLiveAnalyst();
+  renderDrawer(); tryLiveAnalyst(); fetchNews(state.code);
 }
+$("drawerBody").addEventListener("click",function(e){
+  var t=e.target;
+  while(t&&t!==this&&!(t.getAttribute&&(t.getAttribute("data-news-filter")||t.id==="newsRetry")))
+    t=t.parentNode;
+  if(!t||t===this||!t.getAttribute) return;
+  if(t.id==="newsRetry"){ newsState.status="idle"; fetchNews(state.code); return; }
+  var f=t.getAttribute("data-news-filter");
+  if(f&&newsState.code===state.code){ newsState.filter=f; renderDrawer(); }
+});
 function closeDrawer(){
   drawerOpen=false;
   $("drawerWrap").classList.remove("open");
@@ -1684,6 +1802,8 @@ function loadSymbol(code){
     $("crossinfo").textContent="";
   }
   renderPanel(); clampView(); draw();
+  /* 抽屜開著切換標的：評等與新聞即時抓新標的 */
+  if(drawerOpen){ tryLiveAnalyst(); fetchNews(code); }
   /* 報價與 K 線分開載入：任一成功就先顯示，不再全有全無 */
   var quoteDone=false,barsDone=false,quoteErr=null,barsErr=null;
   function settle(){
