@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
-<title>看盤軟體</title>
+<title>tw-stock</title>
 <meta name="description" content="台股上市櫃全部 2,437 檔看盤：2,435 檔內嵌 K 線與收盤價快照（009836 尚未掛牌、00838B 已下市除外），日K／週K／月K、成交量、大樓持股、法人動向、台指期未平倉、財報、個股利多利空與投行評等" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="看盤" />
+<meta name="apple-mobile-web-app-title" content="tw-stock" />
 <meta name="theme-color" content="#04101f" />
 <link rel="apple-touch-icon" href="assets/icon-180.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
@@ -383,12 +383,12 @@ main{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;padding:0 12p
           <button type="button" role="menuitem" data-view="earnings"><span class="no">3</span><span class="mt"><b>財報</b><small>目前標的財報與關鍵數字</small></span></button>
           <button type="button" role="menuitem" data-view="news"><span class="no">4</span><span class="mt"><b>個股利多利空</b><small>目前標的即時新聞，分類利多／利空</small></span></button>
           <button type="button" role="menuitem" data-view="analyst"><span class="no">5</span><span class="mt"><b>投行評等</b><small>分析師共識評等與目標價</small></span></button>
-          <div class="menuver"><span class="ver" id="vermark">Safari版 v39-20261219</span></div>
+          <div class="menuver"><span class="ver" id="vermark">tw-stock v40-20261219</span></div>
         </div>
       </div>
     </div>
     <div id="installbar">
-      <p id="installtext">把看盤加到主畫面，之後點圖示就像 App 一樣打開。</p>
+      <p id="installtext">把 tw-stock 加到主畫面，之後點圖示就像 App 一樣打開。</p>
       <button class="go" id="installGo" type="button">加到主畫面</button>
       <button class="x" id="installX" type="button" aria-label="關閉提示">✕</button>
     </div>
@@ -497,7 +497,7 @@ main{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;padding:0 12p
 <noscript><div style="padding:24px;line-height:1.7">這個看盤頁需要開啟 JavaScript 才能顯示行情，請在 Safari 設定裡開啟後重新整理。</div></noscript>
 <script>
 "use strict";
-var APP_VERSION = "v39-20261219";
+var APP_VERSION = "v40-20261219";
 /* ---------- 全部上市櫃目錄（搜尋與大樓持股共用） ----------
    來源：臺灣證券交易所 ISIN 上市證券一覽表＋櫃買中心上櫃證券一覽表，
    2026-12-18 開盤前逐檔核對（12/18 新上市 7843/7861/7901、新上櫃 4565/7801/7872 已納入）。上市 1,407 檔＋上櫃 1,030 檔＝2,437 檔，含普通股、
@@ -1320,7 +1320,7 @@ if(window.ResizeObserver){ new ResizeObserver(function(){ draw(); }).observe($("
 window.addEventListener("resize",function(){ draw(); });
 
 /* ---------- 財報：盤面下方不常駐，點選單「財報」才在抽屜顯示，空間給 K 線放大 ---------- */
-$("vermark").textContent="Safari版 "+APP_VERSION;
+$("vermark").textContent="tw-stock "+APP_VERSION;
 function renderPanel(){
   if(drawerOpen) renderDrawer();
 }
@@ -3108,7 +3108,7 @@ function maybeShowInstall(){
   try{ if(localStorage.getItem("kanpan-install-x")==="1") return; }catch(e){}
   var ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
   if(deferredInstall){
-    $("installtext").textContent="把看盤加到主畫面，之後點圖示就像 App 一樣打開。";
+    $("installtext").textContent="把 tw-stock 加到主畫面，之後點圖示就像 App 一樣打開。";
     $("installGo").style.display="";
   }else if(ios){
     $("installtext").innerHTML="加到主畫面像 App 一樣用：點瀏覽器下方「分享」→「加入主畫面」。";
