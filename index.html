@@ -383,7 +383,8 @@ main{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;padding:0 12p
           <button type="button" role="menuitem" data-view="earnings"><span class="no">3</span><span class="mt"><b>財報</b><small>目前標的財報與關鍵數字</small></span></button>
           <button type="button" role="menuitem" data-view="news"><span class="no">4</span><span class="mt"><b>個股利多利空</b><small>目前標的即時新聞，分類利多／利空</small></span></button>
           <button type="button" role="menuitem" data-view="analyst"><span class="no">5</span><span class="mt"><b>投行評等</b><small>分析師共識評等與目標價</small></span></button>
-          <div class="menuver"><span class="ver" id="vermark">tw-stock v44-20261221</span></div>
+          <button type="button" role="menuitem" data-view="building"><span class="no">6</span><span class="mt"><b>持股大樓</b><small>切到大樓持股街景</small></span></button>
+          <div class="menuver"><span class="ver" id="vermark">tw-stock v45-20261222</span></div>
         </div>
       </div>
     </div>
@@ -497,7 +498,7 @@ main{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;padding:0 12p
 <noscript><div style="padding:24px;line-height:1.7">這個看盤頁需要開啟 JavaScript 才能顯示行情，請在 Safari 設定裡開啟後重新整理。</div></noscript>
 <script>
 "use strict";
-var APP_VERSION = "v44-20261221";
+var APP_VERSION = "v45-20261222";
 /* ---------- 全部上市櫃目錄（搜尋與大樓持股共用） ----------
    來源：臺灣證券交易所 ISIN 上市證券一覽表＋櫃買中心上櫃證券一覽表，
    2026-12-18 開盤前逐檔核對（12/18 新上市 7843/7861/7901、新上櫃 4565/7801/7872 已納入）。上市 1,407 檔＋上櫃 1,030 檔＝2,437 檔，含普通股、
@@ -2066,7 +2067,7 @@ $("topMenu").addEventListener("click",function(e){
   while(t&&t!==this&&!(t.getAttribute&&t.getAttribute("data-view"))) t=t.parentNode;
   if(!t||t===this||!t.getAttribute) return;
   closeTopMenu();
-  openDrawer(t.getAttribute("data-view"));
+  var mv=t.getAttribute("data-view"); if(mv==="building") openBuilding(); else openDrawer(mv);
 });
 $("drawerTabs").addEventListener("click",function(e){
   var t=e.target;
