@@ -192,6 +192,11 @@ main{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;padding:0 12p
 .newsfilter button{border:1px solid var(--line);background:var(--panel2);color:var(--ink);
   border-radius:999px;padding:6px 13px;font-size:13px;font-weight:600;cursor:pointer;min-height:34px}
 .newsfilter button[aria-pressed="true"]{background:linear-gradient(180deg,var(--accent2),var(--accent));border-color:var(--accent2);color:var(--accent-ink)}
+.fincard{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;color:var(--ink);cursor:pointer}
+.fincard .ft{font-size:15px;font-weight:700;line-height:1.5}
+.fincard .fm{color:var(--muted);font-size:12px;margin-top:5px}
+.fincard .fopen{margin-top:10px;border-top:1px solid var(--line);padding-top:10px;font-size:14px;line-height:1.7;font-weight:400}
+.badge.fin{background:var(--accent);color:var(--accent-ink)}
 .newsretry{border:1px solid var(--line);background:var(--panel2);color:var(--ink);
   border-radius:10px;padding:8px 18px;font-size:14px;font-weight:700;cursor:pointer;min-height:40px;margin-top:10px}
 .dtable{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
@@ -383,8 +388,9 @@ main{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;padding:0 12p
           <button type="button" role="menuitem" data-view="earnings"><span class="no">3</span><span class="mt"><b>財報</b><small>目前標的財報與關鍵數字</small></span></button>
           <button type="button" role="menuitem" data-view="news"><span class="no">4</span><span class="mt"><b>個股利多利空</b><small>目前標的即時新聞，分類利多／利空</small></span></button>
           <button type="button" role="menuitem" data-view="analyst"><span class="no">5</span><span class="mt"><b>投行評等</b><small>分析師共識評等與目標價</small></span></button>
-          <button type="button" role="menuitem" data-view="building"><span class="no">6</span><span class="mt"><b>持股大樓</b><small>切到大樓持股街景</small></span></button>
-          <div class="menuver"><span class="ver" id="vermark">tw-stock v45-20261222</span></div>
+          <button type="button" role="menuitem" data-view="finnews"><span class="no">6</span><span class="mt"><b>金融新聞</b><small>央行／半導體／地緣／總經大事分類摘要</small></span></button>
+          <button type="button" role="menuitem" data-view="building"><span class="no">7</span><span class="mt"><b>持股大樓</b><small>切到大樓持股街景</small></span></button>
+          <div class="menuver"><span class="ver" id="vermark">tw-stock v46-20261222</span></div>
         </div>
       </div>
     </div>
@@ -478,7 +484,7 @@ main{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;padding:0 12p
       <circle cx="50" cy="19" r="2.4" fill="#d4af37"/>
     </svg></div>
 </div>
-<div id="drawerWrap" role="dialog" aria-modal="true" aria-label="法人動向、台指期未平倉、財報、個股利多利空與投行評等">
+<div id="drawerWrap" role="dialog" aria-modal="true" aria-label="法人動向、台指期未平倉、財報、個股利多利空、投行評等與金融新聞">
   <div id="drawerBack"></div>
   <div id="drawer">
     <div class="drawerhead">
@@ -491,6 +497,7 @@ main{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;padding:0 12p
       <button type="button" data-view="earnings" aria-pressed="false">財報</button>
       <button type="button" data-view="news" aria-pressed="false">個股利多利空</button>
       <button type="button" data-view="analyst" aria-pressed="false">投行評等</button>
+      <button type="button" data-view="finnews" aria-pressed="false">金融新聞</button>
     </div>
     <div id="drawerBody"></div>
   </div>
@@ -498,7 +505,7 @@ main{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;padding:0 12p
 <noscript><div style="padding:24px;line-height:1.7">這個看盤頁需要開啟 JavaScript 才能顯示行情，請在 Safari 設定裡開啟後重新整理。</div></noscript>
 <script>
 "use strict";
-var APP_VERSION = "v45-20261222";
+var APP_VERSION = "v46-20261222";
 /* ---------- 全部上市櫃目錄（搜尋與大樓持股共用） ----------
    來源：臺灣證券交易所 ISIN 上市證券一覽表＋櫃買中心上櫃證券一覽表，
    2026-12-18 開盤前逐檔核對（12/18 新上市 7843/7861/7901、新上櫃 4565/7801/7872 已納入）。上市 1,407 檔＋上櫃 1,030 檔＝2,437 檔，含普通股、
@@ -1854,6 +1861,126 @@ function futSection(){
   html+="</div>";
   return html;
 }
+/* ---------- 金融新聞：分類摘要頁（即時抓取、不用快照、站內展開） ----------
+來源 FinMind TaiwanStockNews（CORS ACAO:* 實測可通）：以代表性標的
+（大盤 ETF／台積電／鴻海／聯發科／金融／航運／能源／電信）近 3 日新聞
+合併去重，依標題關鍵字分央行政策／半導體／地緣／總經數據／市場，
+不相關的個股閒聊不收。額度用盡／擋外連誠實顯示原因與重試。 */
+var finState={status:"idle",items:[],filter:"all",err:"",open:-1};
+var FIN_CATS=[["policy","央行政策"],["semi","半導體"],["geo","地緣"],["macro","總經數據"],["market","市場"]];
+var FIN_KEYS={
+policy:["央行","聯準會","升息","降息","利率決策","金管會","財政部","經濟部","國發會","政府","政策","川普","關稅","補貼","稅"],
+semi:["台積電","半導體","晶片","先進封裝","CoWoS","輝達","NVIDIA","AI伺服器","伺服器","晶圓","封測","記憶體","DRAM","HBM"],
+geo:["兩岸","台海","軍演","美伊","伊朗","停戰","戰爭","地緣","烏克蘭","俄羅斯","以色列","紅海","中國大陸","中美","出口管制"],
+macro:["CPI","通膨","GDP","出口","外銷訂單","失業","景氣","匯率","新台幣","美元指數","油價","黃金","殖利率","公債","零售","消費"],
+market:["台股","加權指數","大盤","外資","投信","法人","美股","那斯達克","道瓊","標普","費半","ETF","台指期","漲停","跌停","創新高","盤中","收盤"]};
+var FIN_WEIGHT=["央行","聯準會","升息","降息","台積電","川普","關稅","停戰","CPI","創新高","大漲","大跌","重挫","飆","政策","半導體","出口管制","軍演"];
+function finClassify(title){
+var prio={geo:5,policy:4,macro:3,semi:2,market:1},best="",bestScore=0;
+FIN_CATS.forEach(function(c){
+var sc=0; FIN_KEYS[c[0]].forEach(function(k){ if(title.indexOf(k)>=0) sc+=prio[c[0]];});
+if(sc>bestScore){ bestScore=sc; best=c[0];}
+});
+return bestScore>0?best:"";
+}
+function finWeight(n){
+var w=0; FIN_WEIGHT.forEach(function(k){ if(n.t.indexOf(k)>=0) w+=2;});
+var age=(Date.now()-Date.parse(String(n.d).replace(" ","T")))/36e5;
+if(isFinite(age)) w+=Math.max(0,10-age/6);
+return w;
+}
+function fetchFinNews(){
+if(finState.status==="loading") return;
+finState={status:"loading",items:[],filter:"all",err:"",open:-1};
+renderDrawer();
+var codes=["0050","2330","2317","2454","2881","2603","6505","2412"];
+var fails=0,firstErr=null;
+Promise.all(codes.map(function(code){
+return fetchNewsDay(code,3).catch(function(e){
+fails++; if(!firstErr) firstErr=e; return [];
+});
+})).then(function(lists){
+var all=[]; lists.forEach(function(l){ all=all.concat(l);});
+var seen={},uniq=[];
+all.sort(function(a,b){ return a.d<b.d?1:(a.d>b.d?-1:0);});
+all.forEach(function(n){
+var cat=finClassify(n.t); if(!cat) return;
+var key=n.t.replace(/[\s　，。！？、：；「」『』（）()\-—|]/g,"");
+if(seen[key]) return; seen[key]=1;
+uniq.push({t:n.t,s:n.s,d:n.d,cat:cat});
+});
+finState.items=uniq.slice(0,60);
+if(!finState.items.length&&fails>0){
+finState.status="fail";
+finState.err=firstErr?String(firstErr.message||firstErr):"";
+}else finState.status="ok";
+renderDrawer();
+}).catch(function(e){
+finState.status="fail"; finState.err=String((e&&e.message)||e||"");
+renderDrawer();
+});
+}
+function finCard(n,idx){
+var catName=""; FIN_CATS.forEach(function(c){ if(c[0]===n.cat) catName=c[1];});
+var when=n.d.length>=16?(n.d.slice(5,10).replace("-","/")+" "+n.d.slice(11,16)):n.d;
+var open=finState.open===idx;
+var h="<button type='button' class='fincard' data-fin-open='"+idx+"'>"+
+"<span class='badge fin'>"+esc(catName)+"</span> "+
+"<span class='ft'>"+esc(n.t)+"</span>"+
+"<div class='fm'>"+esc(n.s||"")+(when?("　"+esc(when)):"")+"　·　"+(open?"收起":"點開在站內看")+"</div>";
+if(open){
+var pts=n.t.split(/[，。；：、]/).map(function(x){return x.trim();})
+.filter(function(x){return x.length>=4;});
+h+="<div class='fopen'><b>重點整理</b><ul class='points'>"+
+(pts.length?pts:[n.t]).map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+
+"</ul><div class='dnote'>來源："+esc(n.s||"FinMind 台股新聞")+"　"+esc(n.d)+
+"。新聞來源僅提供標題，重點依標題整理、僅供參考非投資建議；本站不跳轉外部新聞頁。</div></div>";
+}
+return h+"</button>";
+}
+function finSection(){
+var html="<div class='dsec'><h3>金融新聞 <small>即時抓取、不用快照，分類摘要整理</small></h3>";
+if(finState.status==="loading"||finState.status==="idle"){
+return html+"<div class='empty'>金融新聞即時抓取中…</div></div>";
+}
+if(finState.status==="fail"){
+return html+"<div class='empty'>金融新聞抓不到：新聞來源額度用盡或目前環境擋對外連線"+
+(finState.err?("（"+esc(finState.err)+"）"):"")+"，稍後再試。</div>"+
+"<button type='button' class='newsretry' id='finRetry'>重新抓取金融新聞</button></div>";
+}
+if(!finState.items.length){
+return html+"<div class='empty'>近 2 日來源未回傳相關金融新聞。</div>"+
+"<button type='button' class='newsretry' id='finRetry'>重新抓取金融新聞</button></div>";
+}
+var counts={all:finState.items.length};
+FIN_CATS.forEach(function(c){ counts[c[0]]=0;});
+finState.items.forEach(function(n){ counts[n.cat]++;});
+html+="<div class='newsfilter' role='group' aria-label='金融新聞分類'>"+
+[["all","全部"]].concat(FIN_CATS).map(function(f){
+return "<button type='button' data-fin-filter='"+f[0]+"' aria-pressed='"+
+(finState.filter===f[0])+"'>"+f[1]+" "+counts[f[0]]+"</button>";
+}).join("")+"</div>";
+if(finState.filter==="all"){
+var top=finState.items.map(function(n,i){ return {n:n,i:i,w:finWeight(n)};})
+.sort(function(a,b){ return b.w-a.w;}).slice(0,5);
+html+="<h3 style='margin-top:12px'>今日重點</h3>"+
+top.map(function(o){ return finCard(o.n,o.i);}).join("");
+FIN_CATS.forEach(function(c){
+var list=finState.items.map(function(n,i){ return {n:n,i:i};})
+.filter(function(o){ return o.n.cat===c[0];}).slice(0,8);
+if(!list.length) return;
+html+="<h3 style='margin-top:16px'>"+c[1]+"</h3>"+
+list.map(function(o){ return finCard(o.n,o.i);}).join("");
+});
+}else{
+var shown=finState.items.map(function(n,i){ return {n:n,i:i};})
+.filter(function(o){ return o.n.cat===finState.filter;});
+html+=shown.length?shown.map(function(o){ return finCard(o.n,o.i);}).join(""):
+"<div class='empty'>這個分類目前沒有新聞。</div>";
+}
+html+="<div class='dnote'>即時抓取 FinMind 台股新聞（代表性標的合併分類），僅供參考、非投資建議。</div></div>";
+return html;
+}
 function renderDrawer(){
   if(!drawerOpen) return;
   var body=$("drawerBody"), code=state.code, q=state.quote;
@@ -1863,13 +1990,14 @@ function renderDrawer(){
   var p=curPrice();
   var viewTitles={inst:name+"（"+code+"）法人動向",futures:"台指期未平倉口數",
     earnings:name+"（"+code+"）財報",
-    news:name+"（"+code+"）個股利多利空",analyst:name+"（"+code+"）投行評等"};
+    news:name+"（"+code+"）個股利多利空",analyst:name+"（"+code+"）投行評等",finnews:"金融新聞"};
   $("drawerTitle").textContent=viewTitles[drawerView]||viewTitles.analyst;
   $("drawerSub").textContent=(drawerView==="futures"?"三大法人台指期（TX）未平倉":
     ((isFinite(p)?("現價 "+fmtP(p)+"　"):"")+
     (drawerView==="inst"?"外資／投信／自營商買賣超":
      drawerView==="earnings"?"財報與關鍵數字":
      drawerView==="news"?"即時新聞，依標題分類利多／利空":
+     drawerView==="finnews"?"央行／半導體／地緣／總經大事，分類摘要":
      ((snap?("評等快照："+ANALYST.asof+" 更新"):"評等與新聞即時抓取")+
       ((drawerLiveFor===code&&drawerLiveTv)?"　·　共識已即時更新":"")))));
   var tabs=$("drawerTabs").children;
@@ -1878,6 +2006,11 @@ function renderDrawer(){
   if(drawerView==="inst"||drawerView==="futures"){
     var h2=drawerView==="inst"?instSection(code,name):futSection();
     if(body._html!==h2){ body._html=h2; body.innerHTML=h2; }
+    return;
+  }
+  if(drawerView==="finnews"){
+    var fh=finSection();
+    if(body._html!==fh){ body._html=fh; body.innerHTML=fh; }
     return;
   }
   if(drawerView==="earnings"){
@@ -1960,8 +2093,7 @@ function renderDrawer(){
       html+=shown.map(function(n){
         var badge=n.c==="bull"?"<span class='badge bull'>利多</span>":
           (n.c==="bear"?"<span class='badge bear'>利空</span>":"<span class='badge neu'>中性</span>");
-        var title=(n.u&&/^https?:\/\//.test(n.u))?
-          "<a href='"+esc(n.u)+"' target='_blank' rel='noopener'>"+esc(n.t)+"</a>":esc(n.t);
+        var title=esc(n.t); /* 站內看，不跳轉外部新聞頁 */
         var when=n.d.length>=16?(n.d.slice(5,10).replace("-","/")+" "+n.d.slice(11,16)):n.d;
         return "<div class='newsitem'>"+badge+"<div class='nt'>"+title+
           "<div class='nm'>"+esc(n.s||"")+(when?("　"+esc(when)):"")+"</div></div></div>";
@@ -2033,6 +2165,7 @@ function openDrawer(view){
   renderDrawer();
   if(drawerView==="inst") fetchInst(state.code);
   else if(drawerView==="futures") fetchFutures(false);
+  else if(drawerView==="finnews") fetchFinNews();
   else if(drawerView==="earnings"){ /* 財報隨報價載入，直接顯示 */ }
   else { tryLiveAnalyst(); fetchNews(state.code); }
 }
@@ -2043,6 +2176,11 @@ $("drawerBody").addEventListener("click",function(e){
     t=t.parentNode;
   if(!t||t===this||!t.getAttribute) return;
   if(t.id==="newsRetry"){ newsState.status="idle"; fetchNews(state.code); return; }
+  if(t.id==="finRetry"){ finState.status="idle"; fetchFinNews(); return; }
+  var fo=t.getAttribute("data-fin-open");
+  if(fo!=null){ finState.open=(finState.open===+fo?-1:+fo); renderDrawer(); return; }
+  var ff=t.getAttribute("data-fin-filter");
+  if(ff){ finState.filter=ff; finState.open=-1; renderDrawer(); return; }
   if(t.id==="instRetry"){ fetchInst(state.code,true); return; }
   if(t.id==="futRetry"){ fetchFutures(true); return; }
   var f=t.getAttribute("data-news-filter");
